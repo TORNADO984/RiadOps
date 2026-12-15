@@ -1,0 +1,201 @@
+.building-stage {
+  position: relative;
+  color: #fdf7e8;
+  background: #253e34;
+}
+.building-world {
+  position: relative;
+  height: clamp(410px, 37vw, 590px);
+  overflow: hidden;
+  isolation: isolate;
+}
+.floor-plan .building-world {
+  height: clamp(450px, 42vw, 640px);
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    #526c5a 0%,
+    #294437 56%,
+    #172e26 95%
+  );
+}
+.building-canvas,
+.building-canvas canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.building-canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.building-canvas:active {
+  cursor: grabbing;
+}
+.building-canvas:focus-visible,
+.building-stage button:focus-visible {
+  outline: 2px solid #fff1c7;
+  outline-offset: -2px;
+}
+.plan-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fbf3de;
+  background: #172e27ee;
+  border: 1px solid #f3d2a6;
+  border-radius: 100px;
+  box-shadow: 0 4px 10px #1a190d70;
+}
+.plan-pin i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--room-indicator, #ded2b4);
+}
+.plan-pin[hidden],
+.building-stage[data-building-renderer="pending"] .plan-pin {
+  display: none;
+}
+.plan-service {
+  background: #fffaecef;
+  color: #533b26;
+  font-size: 11px;
+  border: 1px solid #bc9263;
+  min-height: 30px;
+}
+.plan-pin:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  z-index: 1;
+  background: #eed1a1;
+  color: #132d23;
+}
+.building-preset,
+.building-orbit {
+  display: flex;
+  position: absolute;
+  inset-block-end: 18px;
+  inset-inline-end: 18px;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid #ffecbf59;
+  border-radius: 30px;
+  background: #152f28d9;
+  backdrop-filter: blur(12px);
+}
+.building-preset {
+  inset-inline: auto;
+  inset-inline-start: 18px;
+}
+.building-stage
+  :is(.building-preset, .building-orbit, .building-services)
+  button,
+.building-services button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 5px 14px;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  background: transparent;
+  border: 0;
+  border-radius: 24px;
+}
+.building-stage .building-orbit button {
+  padding: 0;
+  width: 36px;
+}
+.building-stage
+  :is(.building-preset, .building-orbit, .building-services)
+  button:is(:hover, [aria-pressed="true"]) {
+  background: #ffefd4;
+  color: #18342b;
+}
+.building-services {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  background: #1d332a;
+  font-size: 12px;
+  color: #efd7b5;
+}
+.building-services > span {
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid #e4c49250;
+}
+.building-fallback {
+  display: none;
+}
+.poolside[data-building-renderer="fallback"] .building-fallback {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: flex-end;
+  background:
+    linear-gradient(transparent 60%, #0c211c),
+    url(/images/riad-nour.webp) center / cover;
+  padding: 24px;
+}
+.poolside[data-building-renderer="fallback"]
+  :is(.building-preset, .building-orbit) {
+  display: none;
+}
+@media (max-width: 700px) {
+  .building-world,
+  .floor-plan .building-world {
+    height: clamp(350px, 92vw, 460px);
+  }
+  .building-canvas {
+    touch-action: pan-y;
+  }
+  .building-orbit,
+  .building-preset {
+    inset-inline: auto;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    bottom: 10px;
+  }
+  [dir="rtl"] :is(.building-orbit, .building-preset) {
+    transform: translateX(50%);
+  }
+  .building-preset {
+    bottom: auto;
+    top: 10px;
+    white-space: nowrap;
+  }
+  .plan-pin {
+    padding: 4px 8px;
+    font-size: 11px;
+    min-height: 32px;
+  }
+  .plan-service {
+    font-size: 9px;
+    min-height: 26px;
+    padding: 3px 6px;
+  }
+  .building-services {
+    padding: 8px;
+    gap: 2px;
+  }
+  .building-stage .building-services button {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .building-services > span {
+    border: none;
+    flex-basis: 100%;
+    text-align: center;
+    padding: 8px;
+  }
+}

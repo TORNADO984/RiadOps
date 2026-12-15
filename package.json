@@ -1,0 +1,66 @@
+{
+  "name": "riadops",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "next dev --webpack --hostname 127.0.0.1",
+    "build": "next build --webpack",
+    "start": "next start --hostname 127.0.0.1",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:integration": "tsx --test tests/integration/*.test.ts",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx scripts/accounts.ts demo",
+    "db:owner": "tsx scripts/accounts.ts owner",
+    "worker": "tsx scripts/worker.ts",
+    "db:staff": "tsx scripts/accounts.ts staff",
+    "screenshots": "node --env-file=.env scripts/screenshots.mjs",
+    "screenshots:3d": "node --env-file=.env scripts/screenshots-3d.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.8",
+    "@fontsource-variable/newsreader": "^5.2.10",
+    "@fontsource-variable/noto-sans-arabic": "^5.2.10",
+    "@js-temporal/polyfill": "^0.5.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "^1.4.18",
+    "dotenv": "^17.2.3",
+    "lucide-react": "^0.511.0",
+    "next": "^16.1.6",
+    "nodemailer": "^10.6.7",
+    "pg": "^8.20.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@tailwindcss/postcss": "^4.1.18",
+    "@types/node": "^22",
+    "@types/nodemailer": "^7",
+    "@types/pg": "^8.20.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "eslint": "^9",
+    "eslint-config-next": "^16.1.6",
+    "prisma": "7.10.1",
+    "tailwindcss": "^4.1.18",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "type": "module",
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
+  }
+}

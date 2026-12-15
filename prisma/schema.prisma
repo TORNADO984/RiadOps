@@ -1,0 +1,237 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  OWNER
+  MANAGER
+  HOUSEKEEPER
+  TECHNICIAN
+}
+enum Cleaning {
+  TODO
+  IN_PROGRESS
+  INSPECTION
+  APPROVED
+  REWORK
+}
+enum Occupancy {
+  VACANT
+  OCCUPIED
+}
+enum Repair {
+  OPEN
+  WORKING
+  RESOLVED
+  CLOSED
+}
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+model User {
+  id String @id
+  name String
+  email String @unique
+  emailVerified Boolean @default(false)
+  image String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  sessions Session[]
+  accounts Account[]
+  memberships Membership[]
+  grants PropertyGrant[]
+  cleanings Task[] @relation("Cleaner")
+  repairs Ticket[] @relation("Repairer")
+  activities Activity[]
+}
+model Session {
+  id String @id
+  expiresAt DateTime @db.Timestamptz(3)
+  token String @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+model Account {
+  id String @id
+  accountId String
+  providerId String
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken String?
+  refreshToken String?
+  idToken String?
+  accessTokenExpiresAt DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope String?
+  password String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+model Verification {
+  id String @id
+  identifier String
+  value String
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@index([identifier])
+}
+model Organization {
+  id String @id @default(cuid())
+  name String
+  members Membership[]
+  properties Property[]
+}
+model Membership {
+  organizationId String
+  userId String
+  role Role
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+  @@id([organizationId, userId])
+}
+model Property {
+  id String @id @default(cuid())
+  organizationId String
+  organization Organization @relation(fields: [organizationId], references: [id])
+  name String
+  city String
+  timezone String @default("Africa/Casablanca")
+  language String @default("fr")
+  demo Boolean @default(false)
+  summaryAt String?
+  checklist String[] @default(["Aérer la chambre", "Changer le linge", "Nettoyer la salle de bain", "Vérifier les fournitures"])
+  checklistAr String[] @default(["تهوية الغرفة", "تغيير الأغطية", "تنظيف الحمام", "فحص المستلزمات"])
+  rooms Room[]
+  grants PropertyGrant[]
+  activities Activity[]
+  summaries SummaryJob[]
+  @@index([organizationId])
+}
+model PropertyGrant {
+  propertyId String
+  userId String
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+  @@id([propertyId, userId])
+}
+model Room {
+  id String @id @default(cuid())
+  propertyId String
+  property Property @relation(fields: [propertyId], references: [id])
+  number String
+  name String
+  zone String
+  instructions String @default("")
+  equipment String @default("")
+  photo String?
+  occupancy Occupancy @default(VACANT)
+  arrival DateTime? @db.Timestamptz(3)
+  departure DateTime? @db.Timestamptz(3)
+  archivedAt DateTime? @db.Timestamptz(3)
+  version Int @default(0)
+  tasks Task[]
+  tickets Ticket[]
+  activities Activity[]
+  @@unique([propertyId, number])
+}
+model Task {
+  id String @id @default(cuid())
+  roomId String
+  room Room @relation(fields: [roomId], references: [id])
+  assigneeId String?
+  assignee User? @relation("Cleaner", fields: [assigneeId], references: [id])
+  status Cleaning @default(TODO)
+  checklist String[]
+  checklistAr String[]
+  checked Int[]
+  note String?
+  reworkReason String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  version Int @default(0)
+  photos Photo[]
+  @@index([roomId, createdAt])
+  @@index([assigneeId, status])
+}
+model Ticket {
+  id String @id @default(cuid())
+  roomId String
+  room Room @relation(fields: [roomId], references: [id])
+  title String
+  description String
+  priority Priority @default(NORMAL)
+  status Repair @default(OPEN)
+  blocking Boolean @default(false)
+  assigneeId String?
+  assignee User? @relation("Repairer", fields: [assigneeId], references: [id])
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  version Int @default(0)
+  photos Photo[]
+  request IssueRequest?
+  @@index([roomId, status])
+  @@index([assigneeId, status])
+}
+model Photo {
+  id String @id @default(cuid())
+  path String @unique
+  taskId String?
+  task Task? @relation(fields: [taskId], references: [id])
+  ticketId String?
+  ticket Ticket? @relation(fields: [ticketId], references: [id])
+  uploadedAt DateTime @default(now()) @db.Timestamptz(3)
+}
+model Activity {
+  id String @id @default(cuid())
+  propertyId String
+  property Property @relation(fields: [propertyId], references: [id])
+  roomId String?
+  room Room? @relation(fields: [roomId], references: [id])
+  actorId String
+  actor User @relation(fields: [actorId], references: [id])
+  event String
+  subjectId String?
+  detail String?
+  at DateTime @default(now()) @db.Timestamptz(3)
+  @@index([propertyId, at])
+  @@index([subjectId])
+}
+model SummaryJob {
+  id String @id @default(cuid())
+  propertyId String
+  property Property @relation(fields: [propertyId], references: [id])
+  day String
+  recipient String
+  payload String
+  subject String
+  attempts Int @default(0)
+  nextAt DateTime @default(now()) @db.Timestamptz(3)
+  leaseUntil DateTime? @db.Timestamptz(3)
+  leaseToken String?
+  sentAt DateTime? @db.Timestamptz(3)
+  lastError String?
+  @@unique([propertyId, day, recipient])
+  @@index([sentAt, nextAt])
+}
+
+model IssueRequest {
+  key String @id
+  ticketId String @unique
+  ticket Ticket @relation(fields: [ticketId], references: [id])
+}
+
+

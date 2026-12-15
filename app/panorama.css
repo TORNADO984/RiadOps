@@ -1,0 +1,462 @@
+/* The property model is the workspace's main surface. */
+.atelier-shell .panorama {
+  --bar: 64px;
+  --strip: clamp(126px, 9.9vw, 164px);
+  --scene: max(435px, calc(100svh - var(--bar) - var(--strip)));
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  box-shadow: none;
+  background: #132c22;
+  scroll-margin-top: var(--bar);
+}
+.panorama [hidden] {
+  display: none !important;
+}
+.atelier-shell .atelier-header-inner {
+  max-width: none;
+  padding-inline: 2vw;
+  min-height: 63px;
+}
+.atelier-shell .atelier-header {
+  background: #fff9ed;
+  box-shadow: 0 3px 20px #3325191c;
+}
+.atelier-shell .atelier-nav {
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.atelier-shell .atelier-nav a {
+  font-size: 12px;
+  padding: 11px 13px;
+}
+.atelier-shell .atelier-nav a[aria-current="page"] {
+  color: #fff5de;
+  background: #173c30;
+}
+.atelier-shell .atelier-nav a[aria-current="page"] svg {
+  color: #eec583;
+}
+.atelier-shell .content {
+  scroll-margin-top: 70px;
+}
+.panorama .building-world,
+.panorama .riad-cover {
+  height: var(--scene);
+  aspect-ratio: auto;
+}
+.panorama .building-world {
+  background-color: #ecd1a7;
+}
+.panorama .floor-plan .building-world {
+  height: calc(var(--scene) - 60px);
+}
+.panorama .atlas-nav,
+.panorama .scene-tools {
+  position: absolute;
+  z-index: 5;
+  top: 14px;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.panorama .atlas-nav {
+  inset-inline-start: 18px;
+  border-radius: 30px;
+  background: #122e25ee;
+  padding: 4px;
+  box-shadow: 0 4px 20px #2b170a24;
+  flex-wrap: nowrap;
+  max-width: calc(100% - 205px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.panorama .atlas-nav button,
+.scene-tools button {
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 30px;
+  min-height: 36px;
+  gap: 7px;
+  padding: 7px 13px;
+}
+.panorama .atlas-nav a {
+  display: none;
+}
+.scene-tools {
+  inset-inline-end: 18px;
+}
+.scene-tools button {
+  min-height: 44px;
+  color: #fff6e3;
+  background: #132e25ee;
+  border: 1px solid #f9dfb257;
+}
+.scene-tools button:hover {
+  background: #385842;
+}
+.panorama .atlas-index {
+  height: var(--strip);
+  gap: clamp(4px, 0.62vw, 12px);
+  padding: clamp(6px, 0.65vw, 12px) 1.25vw 4px;
+}
+.panorama .atlas-index .room-image {
+  height: clamp(54px, 4.85vw, 86px);
+}
+.panorama .atlas-index span {
+  font-size: 14px;
+}
+.panorama .atlas-index small {
+  font-size: 10px;
+}
+.panorama .atlas-index button {
+  gap: 2px;
+  min-width: 0;
+  padding-bottom: 3px;
+}
+.panorama .atlas-suite {
+  padding-top: 70px;
+  --room-stage-height: calc(var(--scene) - 70px);
+}
+.panorama .floor-plan .building-world {
+  box-sizing: border-box;
+}
+.panorama .floor-plan .building-canvas {
+  top: 0;
+}
+.panorama .building-preset,
+.panorama .building-orbit {
+  background: #122e25ef;
+}
+.panorama[data-immersive="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  --bar: 0px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+body:has(.panorama[data-immersive="true"]) {
+  overflow: hidden;
+}
+.panorama[data-immersive="true"] .atlas-suite {
+  padding-top: 0;
+  --room-stage-height: var(--scene);
+}
+.panorama[data-compact="true"] {
+  height: 145px;
+  overflow: hidden;
+}
+.panorama[data-compact="true"] .building-stage {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.panorama[data-compact="true"] .building-world {
+  height: clamp(540px, 47vw, 860px);
+  top: 50%;
+  transform: translateY(-39%);
+}
+.panorama[data-compact="true"] .building-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #112d25f5,
+    #122b2199 25%,
+    transparent 56%,
+    #10251c66
+  );
+}
+[dir="rtl"] .panorama[data-compact="true"] .building-stage::after {
+  transform: scaleX(-1);
+}
+.panorama[data-compact="true"] .scene-tools {
+  top: 50%;
+  transform: translateY(-50%);
+  inset-inline-end: 4vw;
+}
+.scene-stamp {
+  position: absolute;
+  inset-inline-start: 4vw;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+.scene-stamp strong {
+  font: 450 42px/1 var(--serif);
+}
+.scene-stamp .atlas-summary {
+  font-size: 12px;
+  color: #ffe7bc;
+}
+@media (min-width: 1171px) and (max-width: 1340px) {
+  .atelier-shell .atelier-nav a {
+    font-size: 11px;
+    padding: 9px;
+  }
+}
+@media (max-width: 1170px) {
+  .atelier-shell .panorama {
+    --bar: 110px;
+  }
+  .atelier-shell .content {
+    scroll-margin-top: 110px;
+  }
+  .panorama .atlas-nav button {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+  .panorama .atlas-index small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 850px) {
+  .panorama .atlas-nav small {
+    display: none;
+  }
+  .panorama .atlas-nav {
+    max-width: calc(100% - 174px);
+    inset-inline-start: 9px;
+  }
+  .scene-tools {
+    inset-inline-end: 9px;
+  }
+  .scene-tools button {
+    font-size: 11px;
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 700px) {
+  .atelier-shell .panorama {
+    --bar: 60px;
+    --strip: 117px;
+    --scene: max(415px, calc(100svh - var(--bar) - var(--strip)));
+  }
+  .atelier-shell .atelier-header-inner {
+    min-height: 59px;
+  }
+  .atelier-shell .content {
+    scroll-margin-top: 60px;
+  }
+  .panorama .atlas-nav {
+    inset-inline: 8px;
+    top: 9px;
+    max-width: none;
+    justify-content: flex-start;
+  }
+  .panorama .atlas-nav button {
+    flex: 1;
+    font-size: 10px;
+    padding: 6px;
+    min-height: 33px;
+  }
+  .panorama .atlas-nav svg {
+    display: none;
+  }
+  .panorama .building-preset {
+    top: 60px;
+    inset-inline-start: 9px;
+    transform: none;
+  }
+  [dir="rtl"] .panorama .building-preset {
+    transform: none;
+  }
+  .panorama .building-preset button {
+    font-size: 10px;
+    padding: 4px 8px;
+    min-height: 32px;
+  }
+  .panorama .scene-tools {
+    top: 60px;
+  }
+  .panorama .scene-tools button {
+    min-height: 41px;
+    font-size: 10px;
+    gap: 3px;
+  }
+  .panorama .atlas-index {
+    grid-auto-columns: 86px;
+    gap: 2px;
+  }
+  .panorama .atlas-index span {
+    font-size: 12px;
+  }
+  .panorama .atlas-index .room-image {
+    height: 48px;
+  }
+  .panorama .atlas-suite {
+    padding-top: 110px;
+    --room-stage-height: max(335px, calc(var(--scene) - 280px));
+  }
+  .panorama[data-compact="true"] {
+    height: 99px;
+  }
+  .panorama[data-compact="true"] .building-world {
+    height: 360px;
+  }
+  .scene-stamp strong {
+    font-size: 27px;
+  }
+  .scene-stamp .atlas-summary {
+    font-size: 10px;
+    margin-top: 5px;
+  }
+  .scene-stamp .atlas-summary span {
+    display: none;
+  }
+  .panorama[data-immersive="true"] .scene-tools {
+    top: 10px;
+  }
+  .panorama[data-immersive="true"] .building-preset {
+    top: 10px;
+  }
+}
+@media print {
+  .panorama {
+    display: none !important;
+  }
+}
+.panorama .scene-stage {
+  min-width: 0;
+}
+.panorama[data-immersive="true"] {
+  --bar: 0px;
+}
+.panorama[data-compact="true"] .scene-stage {
+  height: 100%;
+}
+.entrance.welcome-studio-visual {
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+}
+.entrance .welcome-studio-model {
+  width: 100%;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: hidden;
+}
+.entrance .welcome-studio-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  z-index: 2;
+  padding: clamp(24px, 3vw, 64px);
+  pointer-events: none;
+  background: linear-gradient(#142a22bd, transparent);
+}
+.entrance .welcome-studio-head h1 {
+  font-size: clamp(39px, 4vw, 76px);
+  margin-bottom: 54px;
+}
+.entrance .building-world {
+  height: max(680px, 100svh);
+}
+.preview-switch {
+  position: absolute;
+  top: clamp(130px, 11vw, 190px);
+  inset-inline-start: clamp(24px, 3vw, 64px);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  background: #142e25;
+  color: #fff1dc;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 25px;
+  border: 1px solid #fbe7c98c;
+}
+.entrance[data-inside="true"] .welcome-studio-model {
+  padding: 0 5%;
+  margin-top: 190px;
+}
+.entrance[data-inside="true"] .room-stage {
+  --room-stage-height: clamp(340px, 61svh, 690px);
+}
+@media (max-width: 960px) {
+  .entrance .building-preset {
+    bottom: 74px;
+    top: auto;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  [dir="rtl"] .entrance .building-preset {
+    transform: translateX(50%);
+  }
+}
+@media (max-width: 700px) {
+  .entrance .building-world {
+    height: 390px;
+  }
+  .entrance .welcome-studio-head {
+    padding: 14px 18px;
+  }
+  .entrance .welcome-studio-head h1 {
+    font-size: 30px;
+  }
+  .entrance .preview-switch {
+    inset-inline-start: auto;
+    inset-inline-end: 12px;
+    top: 12px;
+    padding: 9px;
+    font-size: 10px;
+  }
+  .entrance .building-preset {
+    bottom: 60px;
+  }
+  .entrance[data-inside="true"] .welcome-studio-model {
+    padding: 0;
+    margin-top: 85px;
+  }
+  .panorama .building-preset {
+    max-width: 58%;
+    gap: 0;
+  }
+  .panorama .building-preset button {
+    padding-inline: 6px;
+  }
+  .panorama .building-preset svg {
+    display: none;
+  }
+  .panorama .atlas-nav button {
+    font-size: clamp(9px, 2.5vw, 11px);
+  }
+  .panorama .atlas-nav {
+    gap: 0;
+  }
+  .panorama .scene-tools button {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .panorama .building-preset button {
+    font-size: 9px;
+  }
+  .panorama .scene-tools .ops-jump svg {
+    display: none;
+  }
+  .entrance .welcome-studio-head h1 {
+    font-size: 24px;
+  }
+}
+@media print {
+  .atelier-shell .panorama {
+    display: none;
+  }
+}
