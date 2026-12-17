@@ -57,12 +57,18 @@ try {
     for (let i = 0; i < 5; i++) {
       await stops.nth(i).click();
       await expect(world).toHaveAttribute("data-loaded", String(i));
-      await expect(world.locator("canvas")).toBeVisible();
+      await expect(world.locator("canvas").first()).toBeVisible();
+      if (r !== 100) {
+        await expect(world).toHaveAttribute("data-depth", "estimated");
+        await expect(p.locator(".walk")).toHaveAttribute("data-photos", "true");
+        await expect(p.locator(".walk-pad")).toBeVisible();
+      }
       if (r !== 100 && i === 0) {
         const light = p.locator(".walk-mode .nour-light button");
         const bearing = await world.getAttribute("data-bearing");
         await light.last().click();
         await expect(world).toHaveAttribute("data-night-source", "true");
+        await expect(world).toHaveAttribute("data-depth", "estimated");
         await expect(world).toHaveAttribute("data-bearing", bearing);
         await light.first().click();
         await expect(world).toHaveAttribute("data-night-source", "false");
@@ -91,16 +97,17 @@ try {
   await expect(select).toHaveValue("nour-103");
   await stops.nth(2).tap();
   await expect(world).toHaveAttribute("data-loaded", "2");
-  const toggle = p.locator(".walk-toggle");
-  await toggle.tap();
-  await expect(world).toHaveAttribute("data-station", "1");
-  await expect(world).toHaveAttribute("data-position", /.+/);
-  await stops.first().tap();
-  await expect(world).toHaveAttribute("data-moving", "false", {
-    timeout: 20000,
-  });
-  await toggle.tap();
-  await expect(world).toHaveAttribute("data-loaded", "1");
+  const position = await world.getAttribute("data-position");
+  await p.locator(".walk-pad button").first().tap();
+  await expect(world).not.toHaveAttribute("data-position", position);
+  await expect(world).toHaveAttribute("data-loaded", "2");
+  await p.keyboard.down("s");
+  await expect(world).toHaveAttribute("data-loaded", "0", { timeout: 12000 });
+  await p.keyboard.up("s");
+  await p.keyboard.down("z");
+  await expect(world).toHaveAttribute("data-loaded", "2", { timeout: 12000 });
+  await p.keyboard.up("z");
+  await expect(p.locator(".walk")).toHaveAttribute("data-photos", "true");
   await p.keyboard.press("Escape");
   await expect(world).toHaveCount(0);
   await expect(errors).toEqual([]);

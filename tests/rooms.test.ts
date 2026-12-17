@@ -1,11 +1,36 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { exitBearing, photoGeometry } from "../app/photo-space";
 import * as THREE from "three";
 import { designs, designFor } from "../lib/nour";
 import { makeRoom, outdoorName, roomParts } from "../app/room-scene";
 import { plans } from "../app/room-architecture-plans";
 import { fitRoomCamera, homeView } from "../app/room-stage-renderer";
+
+test("all photo walks have a complete depth surface and a route back", () => {
+  const space = photoGeometry();
+  try {
+    for (let room = 101; room <= 112; room++) {
+      for (const suffix of ["", "-night", "-1", "-2", "-3", "-4"]) {
+        const grid = readFileSync(`public/nour/depth/${room}${suffix}.bin`);
+        assert.equal(grid.length, 192 * 96);
+        const detail = suffix !== "" && suffix !== "-night";
+        if (detail)
+          assert.ok(
+            Number.isFinite(exitBearing(room, Number(suffix.slice(1)))),
+          );
+        space.update(grid, detail);
+        // The rear seam must stay closed even after camera translation.
+        assert.equal(space.distance(0, 0.5), space.distance(1, 0.5));
+        assert.ok(space.mesh.boundingSphere!.radius > 1);
+        assert.ok(space.mesh.boundingSphere!.radius < 10);
+      }
+    }
+  } finally {
+    space.mesh.dispose();
+  }
+});
 
 test("the Riad Nour gallery and dimensions follow all twelve floor plans", () => {
   assert.equal(designs.length, 12);

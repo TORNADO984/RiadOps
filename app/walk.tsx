@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import {
   X,
@@ -24,8 +24,7 @@ import { LightSwitch } from "./daylight";
 import { walkingControls } from "./walk-floor";
 import { sceneLight } from "./scene-light";
 import {
-  Footprints,
-  Camera,
+  DoorOpen,
   ArrowUp,
   ArrowDown,
   ArrowRight,
@@ -73,7 +72,6 @@ export function Walk({
   const compass = useRef<SVGSVGElement>(null);
   const [id, setId] = useState(initial ?? "");
   const [stop, setStop] = useState(0);
-  const entryPoint = useEffectEvent(() => stop);
   const [picked, setPicked] = useState("");
   const [pins, displayPins] = useState(true);
   const [photoError, setPhotoError] = useState(false);
@@ -96,9 +94,9 @@ export function Walk({
     pointer: number;
   } | null>(null);
   const t = (fr: string, arabic: string) => (ar ? arabic : fr);
-  const [free, setFree] = useState(false);
-  const hasPhotos = id ? !!designFor(id) : rooms.some((r) => designFor(r.id));
-  const photographic = hasPhotos && !free;
+  const photographic = id
+    ? !!designFor(id)
+    : rooms.some((r) => designFor(r.id));
   const sphere = photographic && (!!current || stop === 0);
   const stations = photographic
     ? current
@@ -126,7 +124,7 @@ export function Walk({
         ]
       : courtyardStops.map((s) => (ar ? s.ar : s.name));
   function travel(next: string) {
-    if (!next) setFree(false);
+    host.current?.focus({ preventScroll: true });
     setPhotoError(false);
     setLost(false);
     setId(next);
@@ -162,7 +160,7 @@ export function Walk({
         id,
         compass.current,
         () => setPhotoError(true),
-        entryPoint(),
+        setStop,
       );
       actions.current = visit;
       return () => {
@@ -302,7 +300,7 @@ export function Walk({
         draw,
         aim,
       );
-    actions.current.go(entryPoint());
+    actions.current.go(0);
     const size = new ResizeObserver(([entry]) => {
       width = entry.contentRect.width;
       height = entry.contentRect.height;
@@ -331,7 +329,7 @@ export function Walk({
       ref={dialog}
       className="walk"
       data-photos={photographic}
-      data-free={!!current && !photographic}
+      data-free={!!current}
       dir={ar ? "rtl" : "ltr"}
       aria-label={t("Visite 360°", "جولة ٣٦٠°")}
       onCancel={close}
@@ -393,7 +391,7 @@ export function Walk({
         }}
       />
       {photographic && (
-        <div className="visit-targets" hidden={!pins || !!stop}>
+        <div className="visit-targets" hidden={!pins || (!id && !!stop)}>
           {stations.slice(1).map((name, i) => {
             const Icon = id
               ? [BedDouble, Bath, Armchair, Trees][i]
@@ -412,6 +410,18 @@ export function Walk({
               </button>
             );
           })}
+          {current && (
+            <button
+              type="button"
+              hidden
+              data-point="0"
+              aria-label={t("Retour dans la chambre", "العودة إلى الغرفة")}
+              title={t("Retour dans la chambre", "العودة إلى الغرفة")}
+              onClick={() => go(0)}
+            >
+              <DoorOpen size={18} />
+            </button>
+          )}
         </div>
       )}
       {photoError && (
@@ -424,30 +434,8 @@ export function Walk({
       )}
       <div className="walk-mode">
         <LightSwitch ar={ar} />
-        {current && hasPhotos && (
-          <button
-            className="walk-toggle"
-            aria-pressed={free}
-            onClick={() => {
-              setFree(!free);
-              // Photo mode begins with an overview. The mirror shares the bath.
-              setStop(
-                free ? (stop === 4 ? 2 : stop + 1) : Math.max(0, stop - 1),
-              );
-              setPhotoError(false);
-              setLost(false);
-              setPicked("");
-              host.current?.focus();
-            }}
-          >
-            {free ? <Camera size={17} /> : <Footprints size={17} />}
-            {free
-              ? t("Vue photo", "الصور")
-              : t("Marche 3D", "تجوّل ثلاثي الأبعاد")}
-          </button>
-        )}
       </div>
-      {current && !photographic && !lost && (
+      {current && !lost && (
         <div className="walk-pad" dir="ltr">
           {[
             { v: "0,1", Icon: ArrowUp, label: t("Avancer", "إلى الأمام") },
@@ -518,7 +506,7 @@ export function Walk({
       ) : (
         <>
           <div className="walk-tools">
-            {photographic && !stop && (
+            {photographic && sphere && (
               <button
                 aria-label={t("Points interactifs", "نقاط تفاعلية")}
                 aria-pressed={pins}
@@ -569,21 +557,26 @@ export function Walk({
           </div>
           <div className="walk-bottom">
             <p aria-live="polite">
-              {!photographic && current
+              {photographic && current
                 ? t(
-                    "Marchez avec ZQSD, WASD ou le pavé",
-                    "تحرّك بالأزرار أو WASD",
+                    "ZQSD / WASD ou pavé pour marcher · Glissez pour regarder",
+                    "تحرّك بالأسهم أو WASD · اسحب للنظر حولك",
                   )
-                : photographic && !sphere
-                  ? t("Photo · Zoomez pour explorer", "صورة · كبّر للتفاصيل")
-                  : part
-                    ? part.id === "terrace"
-                      ? outdoorName(id, ar)
-                      : t(part.fr, part.ar)
-                    : t(
-                        "360° · Glissez pour regarder autour de vous",
-                        "٣٦٠° · اسحب للنظر حولك",
-                      )}{" "}
+                : current
+                  ? t(
+                      "Marchez avec ZQSD, WASD ou le pavé",
+                      "تحرّك بالأزرار أو WASD",
+                    )
+                  : photographic && !sphere
+                    ? t("Photo · Zoomez pour explorer", "صورة · كبّر للتفاصيل")
+                    : part
+                      ? part.id === "terrace"
+                        ? outdoorName(id, ar)
+                        : t(part.fr, part.ar)
+                      : t(
+                          "360° · Glissez pour regarder autour de vous",
+                          "٣٦٠° · اسحب للنظر حولك",
+                        )}{" "}
               {!photographic && <span>· {t("1,70 m", "١٫٧٠ م")}</span>}
             </p>
             <div>

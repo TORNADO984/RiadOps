@@ -42,9 +42,9 @@ Choose **Visite 360°** in the staff workspace or **Entrer à 360°** on the pub
 
 Each of the twelve rooms has five linked panoramas. Use the bottom controls to move between the overall view, bedroom, bath, salon and window or outdoor space. The courtyard has one panorama and four zoomable detail photographs. Choose **Matin** or **Nuit** to change the lighting across the tour, floor selector and 3D models. This preference is saved in the browser.
 
-For continuous movement, choose **Marche 3D** to enter the architectural model. Drag to look around and hold WASD, ZQSD or the on-screen movement arrows to walk. Select a destination to follow a route around furniture. With reduced motion enabled the camera jumps directly to the destination. **Vue photo** returns to the photographic tour.
+Walking is active as soon as you enter a Riad Nour room. Drag to look around. Hold WASD, ZQSD or the on-screen arrows to walk in the photo. Tap the floor to take a step or a marker to approach a destination. To return to the room overview, back up, follow the door marker or choose **360°**. The staff workspace still has a separate **Plan 3D** for inspecting equipment.
 
-The panoramas are generated interpretations, so fixtures and dimensions can vary between viewpoints and the model. The photo viewer uses a textured Three.js sphere with a cylindrical canvas fallback. Continuous walking requires WebGL.
+WebGL projects each image onto a surface built from estimated depth, allowing short movements around the capture point. Moving between areas transitions to a linked panorama. These generated views may differ in their furnishings or geometry. Browsers without WebGL use a cylindrical canvas with directional pan and zoom. Reduced motion skips automatic camera movement and fades.
 
 With Chrome installed and the seeded demo running, `node --env-file=.env scripts/check-walk.mjs --all` tests a complete turn, 65 viewpoints and mobile entry. It saves screenshots in `artifacts/3d/walk/`.
 

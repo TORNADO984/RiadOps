@@ -47,6 +47,7 @@ export function panoramaMaterial() {
         vec3 moon=mix(base,vec3(light),.5)*vec3(.072,.13,.29);
         vec3 brass=base*vec3(.95,.51,.18)*(lamp*(.56+.52*warm)+highlight*1.6);
         color=moon+brass+vec3(.004,.006,.018);
+        if(detail && !outdoor)color+=base*vec3(.14,.085,.055);
         if(outdoor)color=mix(color,vec3(.013,.036,.12)*(.4+light),sky);
       }else if(detail){
         color=base*vec3(1.08,1.046,1.0);
