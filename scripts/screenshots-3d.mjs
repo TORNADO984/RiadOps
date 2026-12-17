@@ -38,7 +38,9 @@ async function capture(page, name) {
   await page.evaluate(async () => {
     window.scrollTo(0, 0);
     await document.fonts.ready;
-    const images = [...document.images].filter((image) => image.getClientRects().length > 0);
+    const images = [...document.images].filter(
+      (image) => image.getClientRects().length > 0,
+    );
     // Wake deferred images by bringing them into the viewport. Changing
     // loading attributes during React hydration would invalidate the markup.
     for (const image of images) {
@@ -69,6 +71,12 @@ async function capture(page, name) {
 }
 
 async function assertRenderer(scope, mode = "webgl") {
+  const toggle = scope.locator(".visit-switch").first();
+  await toggle.waitFor();
+  if ((await toggle.getAttribute("aria-pressed")) === "false") {
+    await expect(scope.locator(".visit-frame img").first()).toBeVisible();
+    await toggle.click();
+  }
   const stage = scope.locator("[data-room-stage]").first();
   await expect(stage).toHaveAttribute("data-room-renderer", mode, {
     timeout: 25_000,
@@ -121,22 +129,20 @@ async function enterPin(atlas, number, action = "click", mode = "webgl") {
   return room;
 }
 
-async function checkGallery(page, suite, commonSpace) {
+async function checkGallery(page, number) {
   const gallery = page.locator(".nour-gallery");
   const large = gallery.locator(".nour-feature");
   for (const [name, file] of [
-    ["Chambre", "suite-" + suite],
-    ["Salle de bain", "bath-" + suite],
-    [
-      commonSpace === "terrace" ? "Toit-terrasse" : "Cour intérieure",
-      commonSpace,
-    ],
-    ["Chambre", "suite-" + suite],
+    ["Chambre", "bed"],
+    ["Salle de bain", "bath"],
+    ["Salon", "salon"],
+    ["Extérieur", "out"],
+    ["Chambre", "bed"],
   ]) {
     const tab = gallery.getByRole("button", { name, exact: true });
     await tab.click();
     await expect(tab).toHaveAttribute("aria-pressed", "true");
-    const path = `/images/${file}.webp`;
+    const path = `/nour/tour/${number}-${file}.webp`;
     await expect(large).toHaveAttribute("href", path);
     const image = large.getByRole("img");
     await expect(image).toBeVisible();
@@ -229,14 +235,13 @@ try {
   });
   const page = await desktop.newPage();
   observe(page);
-  await page.goto(origin);
+  await page.goto(new URL("/?staff=1", origin).href);
   await expect(
     page.getByRole("heading", { name: "Bienvenue chez vous." }),
   ).toBeVisible();
-  await building(page);
+  await expect(page.locator(".staff-photo")).toBeVisible();
   await capture(page, "01-accueil");
-  await page.locator(".preview-switch").click();
-  await assertRenderer(page);
+
   await page
     .getByRole("button", { name: "Explorer la démo Riad Nour" })
     .click();
@@ -248,7 +253,7 @@ try {
   ).toBeVisible();
   await expect(page.locator("aside.sidebar")).toHaveCount(0);
   const propertyAtlas = page.getByTestId("property-atlas");
-  await building(propertyAtlas);
+  await expect(propertyAtlas.locator(".riad-cover")).toBeVisible();
   await propertyAtlas.getByRole("button", { name: "Le riad" }).click();
   await expect(propertyAtlas.locator(".riad-cover img")).toBeVisible();
   await capture(page, "02-riad-nour");
@@ -349,7 +354,6 @@ try {
         ).toBeVisible();
       }
       if (number === 111 || number === 112) {
-        const suite = number === 111 ? "menthe" : "cannelle";
         await expect(
           propertyAtlas.getByRole("heading", { name: /Penthouse/ }),
         ).toBeVisible();
@@ -358,7 +362,7 @@ try {
           .getByRole("link", { name: "Ouvrir la chambre" })
           .click();
         await assertRenderer(page.getByTestId("detail-room-model"));
-        await checkGallery(page, suite, "terrace");
+        await checkGallery(page, number);
         await capture(page, `04-galerie-${number}`);
         await navigation
           .getByRole("link", { name: "Aujourd’hui", exact: true })
@@ -464,7 +468,7 @@ try {
   ).toBeVisible();
   const detail = page.getByTestId("detail-room-model");
   const detailStage = await assertRenderer(detail);
-  await checkGallery(page, "ambre", "riad-nour");
+  await checkGallery(page, 101);
   for (const part of [
     "terrace",
     "floor",
@@ -555,9 +559,9 @@ try {
   );
   await capture(phone, "06-chambre-mobile");
 
-  await phone.goto(origin);
+  await phone.goto(new URL("/?staff=1", origin).href);
   const phoneAtlas = phone.getByTestId("property-atlas");
-  await building(phoneAtlas);
+  await expect(phoneAtlas.locator(".riad-cover")).toBeVisible();
   await capture(phone, "06-aerienne-mobile");
   await phoneAtlas.getByRole("button", { name: "Le riad" }).tap();
   await expect(phoneAtlas.locator(".riad-cover img")).toBeVisible();
@@ -604,9 +608,10 @@ try {
   });
   const fallback = await noWebGL.newPage();
   observe(fallback);
-  await fallback.goto(origin);
+  await fallback.goto(new URL("/?staff=1", origin).href);
   const fallbackAtlas = fallback.getByTestId("property-atlas");
 
+  await fallbackAtlas.locator(".cover-enter").click();
   await expect(fallbackAtlas.locator(".building-fallback")).toBeVisible();
   const fallbackFloor = await openFloor(
     fallbackAtlas,
@@ -637,7 +642,7 @@ try {
   });
   const staffPage = await staff.newPage();
   observe(staffPage);
-  await staffPage.goto(origin);
+  await staffPage.goto(new URL("/?staff=1", origin).href);
   await staffPage.getByLabel("Adresse e-mail").fill("fatima@riadnour.test");
   await staffPage
     .getByLabel("Mot de passe", { exact: true })

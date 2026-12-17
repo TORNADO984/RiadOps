@@ -1,3 +1,4 @@
+import type { WalkFloor } from "./walk-floor";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { RoomPart } from "./room-scene";
@@ -38,6 +39,7 @@ class Batch {
 // Stamp primitives into world-space batches. Each interactive part uses at most
 // one draw call per finish, including all its small tiles and carved details.
 export class Studio {
+  walkFloor?: WalkFloor;
   readonly targets = {} as Record<RoomPart, THREE.Vector3>;
   readonly viewAngles: Partial<Record<RoomPart, number>> = {};
   private origin: THREE.Matrix4;
@@ -114,6 +116,18 @@ export class Studio {
     const world = this.transform
       .compose(this.position, this.rotation, this.scale)
       .premultiply(this.origin);
+    if (
+      this.walkFloor &&
+      (geo.type === "BoxGeometry" ||
+        geo instanceof RoundedBoxGeometry ||
+        geo.type === "CylinderGeometry")
+    ) {
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      this.walkFloor.add(
+        geo.boundingBox!.clone().applyMatrix4(world),
+        part === "floor",
+      );
+    }
     this.normal.getNormalMatrix(world);
     const c = this.tint.setHex(color);
     const v = this.vertex;

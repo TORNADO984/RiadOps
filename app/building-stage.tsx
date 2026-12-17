@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { sceneLight } from "./scene-light";
 import * as THREE from "three";
 import {
   Focus,
@@ -216,8 +217,18 @@ export function BuildingStage({ rooms, level, onSelect, onLevel, ar }: Props) {
       renderer?.setSize(width, height, false);
       draw();
     });
+    const releaseLight = sceneLight(
+      space.scene,
+      draw,
+      floor
+        ? [...floor.targets.values()]
+            .slice(0, 8)
+            .map((p) => new THREE.Vector3(p.x, 2.55, p.z))
+        : undefined,
+    );
     resize.observe(panel);
     return () => {
+      releaseLight();
       resize.disconnect();
       cancelAnimationFrame(frame);
       canvas?.removeEventListener("webglcontextlost", fallback);

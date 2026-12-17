@@ -362,7 +362,7 @@ function RoomModel(props: RoomModelProps) {
       <p className="room-model-caption">
         <Layers3 size={14} aria-hidden="true" />
         {t(
-          "Maquette illustrative · données d’exploitation en direct",
+          "Vues illustratives · données d’exploitation en direct",
           "نموذج توضيحي · بيانات التشغيل الحية",
         )}
       </p>

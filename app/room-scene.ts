@@ -1,3 +1,4 @@
+import { WalkFloor } from "./walk-floor";
 import * as THREE from "three";
 import { plans } from "./room-architecture-plans";
 import { Suite } from "./room-architecture-suite";
@@ -56,6 +57,7 @@ export function makeRoom(name: string, walk = false) {
   }
 
   const studio = new Suite(plan.width, plan.depth, plan.colors);
+  if (walk) studio.walkFloor = new WalkFloor(plan.width, plan.depth);
   plan.build(studio, plan.colors);
   const dispose = studio.finish(parts);
   // Keep ceilings separate so the same room remains open in the cutaway.
@@ -109,6 +111,7 @@ export function makeRoom(name: string, walk = false) {
   return {
     scene,
     model,
+    walkFloor: studio.walkFloor,
     targets: studio.targets,
     viewAngles: studio.viewAngles,
     parts,

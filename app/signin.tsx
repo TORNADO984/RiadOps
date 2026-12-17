@@ -1,13 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, Box, Eye, EyeOff, Globe2 } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Globe2 } from "lucide-react";
 import { errorName } from "@/lib/i18n";
 import { Brand, reloadWorkspace, setDocumentLanguage } from "./ui";
-import { RoomStage } from "./room-stage";
-import { BuildingStage } from "./building-stage";
-import "./panorama.css";
-const previewRooms: never[] = [];
 
 export function SignIn({
   demo,
@@ -20,7 +16,6 @@ export function SignIn({
   noProperty?: boolean;
   denied?: boolean;
 }) {
-  const [inside, setInside] = useState(false);
   const [ar, setAr] = useState(initialAr);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -50,7 +45,7 @@ export function SignIn({
         );
         return;
       }
-      reloadWorkspace();
+      reloadWorkspace(true);
     } catch {
       setError("network");
     } finally {
@@ -59,46 +54,9 @@ export function SignIn({
   }
   return (
     <main className="welcome welcome-studio" dir={ar ? "rtl" : "ltr"}>
-      <section
-        className="welcome-studio-visual entrance"
-        data-inside={inside}
-        aria-labelledby="welcome-atlas"
-      >
-        <div className="welcome-studio-head">
-          <span>
-            <Box size={16} />
-            {t("Maquette interactive", "مجسّم تفاعلي")}
-          </span>
-          <h1 id="welcome-atlas">
-            {t("Le riad", "الرياض")} <em>{t("en volume.", "مجسّماً.")}</em>
-          </h1>
-        </div>
-        <div className="welcome-studio-model">
-          {inside ? (
-            <RoomStage
-              ar={ar}
-              variant="suite-rose"
-              label={t("Chambre d’illustration", "غرفة توضيحية")}
-            />
-          ) : (
-            <BuildingStage
-              ar={ar}
-              rooms={previewRooms}
-              onSelect={() => setInside(true)}
-              onLevel={() => setInside(true)}
-            />
-          )}
-        </div>
-        <button
-          type="button"
-          className="preview-switch"
-          onClick={() => setInside(!inside)}
-        >
-          <Box size={16} />
-          {inside
-            ? t("Retour au riad", "العودة للرياض")
-            : t("Visiter la chambre", "زيارة الغرفة")}
-        </button>
+      <section className="welcome-studio-visual staff-photo">
+        <Link href="/">{t("Retour au riad", "العودة إلى الرياض")} ↗</Link>
+        <h1>Riad Nour</h1>
       </section>
       <section className="welcome-form">
         <button

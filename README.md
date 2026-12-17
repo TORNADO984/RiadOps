@@ -4,6 +4,12 @@
 
 Built with Next.js, TypeScript, Three.js, PostgreSQL, Prisma and Better Auth. The included Riad Nour demo combines a navigable architectural model with room status, housekeeping, inspections, maintenance, galleries and reports. Room readiness follows the latest approved cleaning and closure of every blocking repair.
 
+## Visiting Riad Nour
+
+Open [the public homepage](http://localhost:3000/) for the property film, aerial level selector and gallery. Choose **Explorer le riad**, select a floor, open a room and choose **Entrer à 360°**. The public page uses the fictional room catalogue and does not query guest or staff records. Reduced motion disables automatic video playback.
+
+Use [Espace équipe](http://localhost:3000/?staff=1) for sign-in and the local demo. The screenshots below show the operational workspace.
+
 ## Screenshots
 
 | Riad and courtyard | Eye-level 360° tour |
@@ -22,19 +28,23 @@ The architectural models and room images illustrate a fictional property. They a
 
 ## Explore the demo
 
-Riad Nour opens in **Vue aérienne**. Choose **Piscine** to enter the courtyard or use **Vue immersive** to hide the workspace navigation. **Opérations** jumps to the daily tasks. Other management pages have a compact **Riad en 3D** control to expand the model. Tap a pavilion to enter a penthouse or choose a floor from the navigation. Each floor has numbered rooms and shared areas. The room photographs below the model also take you directly inside.
+Riad Nour opens with a photographic aerial view. Choose **Explorer en 3D** to open the building model. Choose **Piscine** to enter the courtyard or use **Vue immersive** to hide the workspace navigation. **Opérations** jumps to the daily tasks. Other management pages have a compact **Riad en 3D** control to expand the model. Tap a pavilion to enter a penthouse or choose a floor from the navigation. Each floor has numbered rooms and shared areas. The room photographs below the model also take you directly inside.
 
 The twelve example rooms have individual floor plans. Try the private garden in 103, the blue hammam in 105 and the raised bedroom in 108. **Toit-terrasse** includes Penthouse Menthe (111) with its own pool and Penthouse Cannelle (112) with a circular spa and outdoor dining area. The areas include private outdoor space.
 
-Inside a room, touch an object for related cleaning steps, instructions, equipment notes or maintenance tickets. Use the tour buttons to view the bed, bathroom, mirror, salon and the window or outdoor area. **Vue entière** returns to the full model. The pin icon shows or hides touch targets. Drag to rotate or use the arrow keys, plus, minus and Home. **Ouvrir la chambre** opens the operational record and the demo gallery. Every room remains accessible regardless of status.
+Inside a room, choose a task beneath the photograph, or select **Plan 3D** and touch an object for related cleaning steps, instructions, equipment notes or maintenance tickets. Use the tour buttons to view the bed, bathroom, mirror, salon and the window or outdoor area. **Vue entière** returns to the full model. The pin icon shows or hides touch targets. Drag to rotate or use the arrow keys, plus, minus and Home. **Ouvrir la chambre** opens the operational record and the demo gallery. Every room remains accessible regardless of status.
 
 Layouts, sizes and gallery images are illustrations. Occupancy, inspection, housekeeping and maintenance come from live records. Hotspots use the wording of existing checklist items and tickets to suggest related room parts. When WebGL is unavailable the courtyard has a still view, and both floor plans and rooms use a software renderer. The reflective mirrors require WebGL and floating-point render targets.
 
 ### Eye-level 360° tour
 
-Choose **Visite 360°** at the entrance in the aerial view or in a room. The tour uses the live Three.js scenes with a camera 1.70 m above each standing surface. Drag horizontally to turn all the way around or vertically to look up and down. Use the arrows when the scene is focused, scroll to zoom, and press Home to reset. Escape closes the tour.
+Choose **Visite 360°** in the staff workspace or **Entrer à 360°** on the public site. Each Riad Nour room opens in a generated panorama. Drag to turn, scroll to zoom, press Home to recenter and Escape to close. The arrows work when the viewer has focus.
 
-Use the destination menu to choose a room or return to the courtyard. The lower controls move among five viewpoints at each destination. Tap a piece of furniture to look at it. The viewpoints are fixed positions. This WebGL tour does not provide free walking or measured scans of a property.
+Each of the twelve rooms has five linked panoramas. Use the bottom controls to move between the overall view, bedroom, bath, salon and window or outdoor space. The courtyard has one panorama and four zoomable detail photographs. Choose **Matin** or **Nuit** to change the lighting across the tour, floor selector and 3D models. This preference is saved in the browser.
+
+For continuous movement, choose **Marche 3D** to enter the architectural model. Drag to look around and hold WASD, ZQSD or the on-screen movement arrows to walk. Select a destination to follow a route around furniture. With reduced motion enabled the camera jumps directly to the destination. **Vue photo** returns to the photographic tour.
+
+The panoramas are generated interpretations, so fixtures and dimensions can vary between viewpoints and the model. The photo viewer uses a textured Three.js sphere with a cylindrical canvas fallback. Continuous walking requires WebGL.
 
 With Chrome installed and the seeded demo running, `node --env-file=.env scripts/check-walk.mjs --all` tests a complete turn, 65 viewpoints and mobile entry. It saves screenshots in `artifacts/3d/walk/`.
 
@@ -134,6 +144,8 @@ With the demo seeded, the server running and Chrome installed, run `npm run scre
 
 The local photo adapter assumes one shared filesystem. Use private object storage, coordinated database and file backups, and file reconciliation for deployment. Account creation currently uses local administration commands and rate limiting uses the Better Auth single-instance configuration. Replace the development SMTP service and use a provider with delivery idempotency if you need a strong guarantee against repeat messages after an SMTP acceptance and before the database acknowledgement. The worker sends the current local day’s digest and resumes already-enqueued retries after downtime. Scheduling uses the recipient list at enqueue time. The browser review and tests target the local stack.
 
-See [asset sources and licenses](ASSETS.md).
-
 Stack references: [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [Prisma 7 compatibility and migration](https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7), and [Better Auth’s Prisma adapter](https://better-auth.com/docs/adapters/prisma).
+
+## License
+
+RiadOps is available under the [MIT License](LICENSE). See [asset sources and licenses](ASSETS.md) for details about the imagery, fonts and icons.

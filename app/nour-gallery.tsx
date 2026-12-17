@@ -1,44 +1,45 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import { tourImage } from "@/lib/visit";
 import { Camera, Expand } from "lucide-react";
 import { designFor } from "@/lib/nour";
 import type { RoomData } from "@/lib/workspace";
-import { RoomImage, type T } from "./ui";
+import { type T } from "./ui";
 
 export function NourGallery({ room, t }: { room: RoomData; t: T }) {
   const [index, setIndex] = useState(0);
   const design = designFor(room.id);
   if (!design) return null;
-  const roof = room.zone === "Terrasse";
   const photos = [
-    { image: design.room, label: t("Chambre", "غرفة النوم") },
-    { image: design.bath, label: t("Salle de bain", "الحمام") },
-    {
-      image: roof ? "terrace" : "riad-nour",
-      label: roof
-        ? t("Toit-terrasse", "السطح")
-        : t("Cour intérieure", "الفناء الداخلي"),
-    },
+    { image: tourImage(room.id, "bed")!, label: t("Chambre", "غرفة النوم") },
+    { image: tourImage(room.id, "bath")!, label: t("Salle de bain", "الحمام") },
+    { image: tourImage(room.id, "salon")!, label: t("Salon", "الصالون") },
+    { image: tourImage(room.id, "out")!, label: t("Extérieur", "الخارج") },
   ];
   const current = photos[index];
   return (
     <div className="nour-gallery">
       <a
         className="nour-feature"
-        href={"/images/" + current.image + ".webp"}
+        href={current.image}
         target="_blank"
         rel="noreferrer"
         aria-label={
           t("Agrandir la photo", "تكبير الصورة") + " · " + current.label
         }
       >
-        <RoomImage
-          key={current.image}
-          photo={current.image}
-          alt={room.name + " · " + current.label}
-          sizes="(max-width:850px) 100vw, 62vw"
-        />
+        <div className="room-image">
+          <Image
+            fill
+            unoptimized
+            key={current.image}
+            src={current.image}
+            alt={room.name + " · " + current.label}
+            sizes="(max-width:850px) 100vw, 62vw"
+          />
+        </div>
         <span>
           <Expand size={17} />
         </span>
@@ -51,11 +52,15 @@ export function NourGallery({ room, t }: { room: RoomData; t: T }) {
             aria-pressed={index === i}
             onClick={() => setIndex(i)}
           >
-            <RoomImage
-              photo={image}
-              alt=""
-              sizes="(max-width:600px) 29vw, 20vw"
-            />
+            <div className="room-image">
+              <Image
+                fill
+                unoptimized
+                src={image}
+                alt=""
+                sizes="(max-width:600px) 29vw, 20vw"
+              />
+            </div>
             <span>{label}</span>
           </button>
         ))}

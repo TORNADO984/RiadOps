@@ -8,7 +8,12 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import { sceneLight } from "./scene-light";
+import { LightSwitch } from "./daylight";
 import * as THREE from "three";
+import Image from "next/image";
+import { designFor } from "@/lib/nour";
+import { tourImage, type PhotoView } from "@/lib/visit";
 import {
   Armchair,
   Bath,
@@ -76,7 +81,124 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-export function RoomStage({
+export function RoomStage(props: StageProps) {
+  const [plan, setPlan] = useState(false);
+  const [picked, choose] = useState<RoomPart>();
+  const {
+    variant = "",
+    ar,
+    onSelect,
+    selected,
+    label,
+    markers,
+    compact,
+  } = props;
+  if (!designFor(variant))
+    return (
+      <div className="visit-stage">
+        <LightSwitch ar={ar} />
+        <PlanStage {...props} />
+      </div>
+    );
+  const part = selected === undefined ? picked : selected;
+  const view: PhotoView =
+    part === "bath" || part === "mirror"
+      ? "bath"
+      : part === "furniture"
+        ? "salon"
+        : part === "terrace"
+          ? "out"
+          : "bed";
+  const photo = tourImage(variant, view)!;
+  return (
+    <div className="visit-stage">
+      <LightSwitch ar={ar} />
+      <button
+        type="button"
+        className="visit-switch"
+        aria-pressed={plan}
+        onClick={() => setPlan(!plan)}
+      >
+        {plan
+          ? ar
+            ? "الصور"
+            : "Photos"
+          : ar
+            ? "مخطط ثلاثي الأبعاد"
+            : "Plan 3D"}
+      </button>
+      {plan ? (
+        <PlanStage
+          {...props}
+          onSelect={(id) => {
+            choose(id);
+            onSelect?.(id);
+          }}
+        />
+      ) : (
+        <section
+          className={
+            "room-stage visit-room" + (compact ? " room-stage-compact" : "")
+          }
+          aria-label={label}
+        >
+          <div className="visit-frame">
+            <Image key={photo} src={photo} alt={label ?? ""} fill unoptimized />
+            <strong>
+              {ar
+                ? {
+                    bed: "الغرفة",
+                    bath: "الحمام",
+                    salon: "الصالون",
+                    out: outdoorName(variant, true),
+                  }[view]
+                : {
+                    bed: "Chambre",
+                    bath: "Salle de bain",
+                    salon: "Salon",
+                    out: outdoorName(variant, false),
+                  }[view]}
+            </strong>
+          </div>
+          <div className="visit-parts">
+            {roomParts.map(({ id, ar: arabic, fr }) => {
+              const Icon = partIcons[id];
+              const text =
+                id === "terrace"
+                  ? outdoorName(variant, ar)
+                  : id === "furniture"
+                    ? ar
+                      ? "الصالون"
+                      : "Salon"
+                    : ar
+                      ? arabic
+                      : fr;
+              return (
+                <button
+                  type="button"
+                  key={id}
+                  data-room-part={id}
+                  aria-pressed={part === id}
+                  data-tone={markers?.[id]}
+                  onClick={() => {
+                    const next = part === id ? undefined : id;
+                    choose(next);
+                    onSelect?.(next);
+                  }}
+                >
+                  <Icon size={15} />
+                  {text}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function PlanStage({
   ar,
   variant = "",
   selected,
@@ -310,6 +432,13 @@ export function RoomStage({
       };
       redraw();
     });
+    const releaseLight = sceneLight(
+      room.scene,
+      redraw,
+      [room.targets.bed, room.targets.bath, room.targets.furniture].map(
+        (t) => new THREE.Vector3(t.x, 2.18, t.z),
+      ),
+    );
     observer.observe(panel);
     return () => {
       observer.disconnect();
@@ -317,6 +446,7 @@ export function RoomStage({
       engineCanvas?.removeEventListener("webglcontextlost", onContextLost);
       renderer?.dispose();
       renderer?.forceContextLoss();
+      releaseLight();
       room.cleanup();
       highlightedMaterials.forEach((material) => material.dispose());
       handlers.current = null;

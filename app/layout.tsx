@@ -8,8 +8,8 @@ import "./globals.css";
 import "./atelier.css";
 
 export const metadata: Metadata = {
-  title: "RiadOps",
-  description: "L’espace de travail des maisons d’hôtes marocaines.",
+  title: "Riad Nour — Marrakech",
+  description: "Du patio aux terrasses, découvrez les douze chambres et suites de Riad Nour à Marrakech en film et en visite à 360°.",
 };
 export default async function RootLayout({
   children,

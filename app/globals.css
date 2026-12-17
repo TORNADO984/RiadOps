@@ -1091,10 +1091,9 @@ a {
 .board-row {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(150px, 1.5fr) minmax(95px, 1fr) minmax(
-      102px,
-      1fr
-    ) minmax(48px, 0.54fr) 16px;
+  grid-template-columns:
+    minmax(150px, 1.5fr) minmax(95px, 1fr) minmax(102px, 1fr)
+    minmax(48px, 0.54fr) 16px;
   align-items: center;
   text-align: start;
   gap: 11px;
@@ -1459,10 +1458,9 @@ a {
 }
 .ticket-row {
   display: grid;
-  grid-template-columns: 37px minmax(0, 1fr) minmax(97px, 0.28fr) minmax(
-      60px,
-      0.22fr
-    ) 16px;
+  grid-template-columns:
+    37px minmax(0, 1fr) minmax(97px, 0.28fr) minmax(60px, 0.22fr)
+    16px;
   text-align: start;
   width: 100%;
   align-items: center;
@@ -2142,10 +2140,9 @@ th {
   }
   .board-list-head,
   .board-row {
-    grid-template-columns: minmax(117px, 1fr) minmax(69px, 0.58fr) minmax(
-        37px,
-        0.35fr
-      ) 12px;
+    grid-template-columns:
+      minmax(117px, 1fr) minmax(69px, 0.58fr) minmax(37px, 0.35fr)
+      12px;
     gap: 5px;
     padding-inline: 6px;
   }
@@ -2377,4 +2374,208 @@ th {
 .terrace-gallery .room-image {
   aspect-ratio: 2.2;
   border-radius: 0;
+}
+:root {
+  --midnight: #1c1714;
+  --ivory: #fff6e6;
+  --brass: #eaca94;
+}
+.welcome-studio .staff-photo {
+  background:
+    linear-gradient(#150b0870, transparent 54%, #130c09a6),
+    url("/nour/night.webp") center / cover;
+  color: var(--ivory);
+  justify-content: space-between;
+  min-height: 240px;
+  padding: clamp(24px, 5vw, 72px);
+}
+.staff-photo::after {
+  display: none;
+}
+.staff-photo h1 {
+  font:
+    320 clamp(58px, 8vw, 155px)/1 "Newsreader Variable",
+    serif;
+  letter-spacing: -0.04em;
+  color: inherit;
+}
+.staff-photo a {
+  width: fit-content;
+  border-bottom: 1px solid var(--brass);
+  padding-bottom: 6px;
+}
+.welcome.welcome-studio .welcome-form {
+  --forest-dark: var(--midnight);
+  --forest: #563720;
+  background: #f6efdf;
+}
+.welcome.welcome-studio .demo-login {
+  background: var(--midnight);
+  color: var(--ivory);
+}
+
+/* Lighting controls are shared by the maison, floor plans and immersive tours. */
+.nour-light {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  isolation: isolate;
+  background: #20190fe3;
+  color: #fff0d4;
+  border: 1px solid #ffe9bd55;
+  padding: 4px;
+  border-radius: 999px;
+  backdrop-filter: blur(16px);
+  z-index: 3;
+}
+body .nour-light button,
+body .walk .nour-light button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 99px;
+  min-height: 34px;
+  font: 650 12px/1.2 var(--sans);
+  padding: 7px 12px;
+  background: transparent;
+  color: #fff0d4;
+}
+body .nour-light button[aria-pressed="true"],
+body .walk .nour-light button[aria-pressed="true"] {
+  background: #ffe9bd;
+  color: #301f10;
+  box-shadow: 0 1px 6px #0002;
+}
+html[data-light="night"] .nour-light {
+  background: #10192dee;
+}
+html[data-light="night"] .nour-light button[aria-pressed="true"] {
+  background: #c8d9ff;
+  color: #10192d;
+}
+.visit-stage > .nour-light {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 14px;
+}
+.visit-stage:has([data-room-stage]) > .nour-light {
+  top: 64px;
+}
+.n-map > .nour-light,
+.n-overlay > .nour-light {
+  position: absolute;
+  top: 5svh;
+  left: var(--edge);
+}
+.n-section > .nour-light {
+  float: right;
+}
+html[data-light="night"]
+  :is(
+    .visit-frame img,
+    .room-image img,
+    .n-map img,
+    .n-map video,
+    .n-overlay img,
+    .n-rooms img,
+    .n-gallery img,
+    .riad-cover img,
+    .building-fallback img,
+    [data-room-renderer="fallback"] canvas,
+    [data-building-renderer="fallback"] canvas
+  ) {
+  filter: brightness(0.66) contrast(1.08) saturate(0.8);
+}
+html[data-light="night"]
+  :is(
+    .visit-frame,
+    .room-image,
+    .n-rooms button > div,
+    .n-gallery button,
+    .n-map,
+    .n-overlay:has(.n-caption),
+    .riad-cover
+  ) {
+  background-color: #0c1933;
+}
+html[data-light="night"]
+  :is(
+    .visit-frame,
+    .room-image,
+    .n-rooms button > div,
+    .n-overlay:has(.n-caption)
+  )::before,
+html[data-light="night"]
+  .walk-world[data-night-source="false"][data-shaded="false"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 24% 47%, #ffb35366, transparent 32%),
+    radial-gradient(ellipse at 78% 51%, #ffac5047, transparent 31%),
+    linear-gradient(164deg, #092667a6, #42265422 57%, #10194370);
+  mix-blend-mode: hard-light;
+}
+html[data-light="night"] .visit-frame strong {
+  z-index: 2;
+}
+html[data-light="night"]
+  .walk-world[data-night-source="false"][data-shaded="false"]
+  canvas {
+  filter: brightness(0.68) contrast(1.07) saturate(0.86);
+}
+html[data-light="night"]
+  :is(.panorama .building-world, .room-stage, .panorama .atlas-suite) {
+  background-color: #10192d;
+}
+html[data-light="night"] .maison .n-overlay .n-caption {
+  z-index: 2;
+}
+html[data-light="night"] .n-overlay :is(.n-close, .n-arrows) {
+  z-index: 3;
+}
+@media (max-width: 1150px) {
+  .scene-tools .nour-light span {
+    display: none;
+  }
+  .panorama .scene-tools .nour-light button {
+    padding: 7px;
+    min-height: 32px;
+  }
+  .panorama:has(.scene-tools .nour-light) .atlas-nav {
+    max-width: calc(100% - 276px);
+  }
+}
+@media (max-width: 700px) {
+  .panorama:has(.scene-tools .nour-light) .atlas-nav {
+    max-width: none;
+  }
+  .n-section > .nour-light {
+    float: none;
+    margin-bottom: 20px;
+  }
+  .n-map > .nour-light {
+    top: 18px;
+    left: auto;
+    right: 14px;
+  }
+  .n-map > .nour-light span,
+  .visit-stage .nour-light span {
+    display: none;
+  }
+  .visit-stage > .nour-light button {
+    padding: 7px 10px;
+  }
+  .n-map .n-maptext {
+    padding-top: 16px;
+  }
+  .panorama .scene-tools .nour-light {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 48px;
+  }
 }

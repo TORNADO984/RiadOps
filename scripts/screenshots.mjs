@@ -47,7 +47,7 @@ async function capture(name) {
   }
 }
 try {
-  await page.goto(base);
+  await page.goto(new URL("/?staff=1", base).href);
   await page
     .getByRole("button", { name: "Explorer la démo Riad Nour" })
     .waitFor();
@@ -75,7 +75,10 @@ try {
   await page
     .getByRole("heading", { name: "Aujourd’hui", exact: true })
     .waitFor();
-  await page.locator(".attention").getByRole("button", { name: /suite ambre/i }).click();
+  await page
+    .locator(".attention")
+    .getByRole("button", { name: /suite ambre/i })
+    .click();
   await page
     .getByRole("heading", { name: "Suite Ambre", exact: true })
     .waitFor();
@@ -96,7 +99,7 @@ try {
   await capture("10-report-print");
   await page.emulateMedia({ media: "screen" });
   await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto(base);
+  await page.goto(new URL("/?staff=1", base).href);
   await page
     .getByRole("heading", { name: "Aujourd’hui", exact: true })
     .waitFor();
@@ -106,7 +109,10 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await capture("05-today-mobile-ar");
   await page.getByRole("button", { name: "فتح التنقل" }).click();
-  await page.locator(".atelier-nav-menu").getByRole("link", { name: "الغرف", exact: true }).waitFor();
+  await page
+    .locator(".atelier-nav-menu")
+    .getByRole("link", { name: "الغرف", exact: true })
+    .waitFor();
   await capture("09-arabic-navigation");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "التبديل إلى الفرنسية" }).click();
@@ -117,7 +123,7 @@ try {
   });
   const staffPage = await staff.newPage();
   watch(staffPage);
-  await staffPage.goto(base);
+  await staffPage.goto(new URL("/?staff=1", base).href);
   await staffPage.getByLabel("Adresse e-mail").fill("fatima@riadnour.test");
   await staffPage
     .getByLabel("Mot de passe", { exact: true })

@@ -66,3 +66,35 @@ test("each room has a different bed, bath and salon arrangement and nine reachab
   }
   assert.equal(layouts.size, 12);
 });
+
+test("all four room destinations connect on walkable surfaces", async () => {
+  const { viewpoint } = await import("../app/walk-camera");
+  for (let n = 101; n <= 112; n++) {
+    const id = "nour-" + n;
+    const room = makeRoom(id, true);
+    try {
+      const floor = room.walkFloor!;
+      const points = Array.from({ length: 4 }, (_, i) =>
+        floor.nearest(viewpoint(id, room, i).eye),
+      );
+      for (const from of points)
+        for (const to of points) {
+          if (from === to) continue;
+          const path = floor.path(from, to);
+          assert.ok(path.length > 0, id + " has a disconnected room");
+          let a = from;
+          for (const b of path) {
+            const steps = Math.ceil(a.distanceTo(b) / 0.025);
+            for (let j = 1; j <= steps; j++) {
+              const p = a.clone().lerp(b, j / steps);
+              assert.ok(floor.open(p.x, p.z), id + " path crosses an obstacle");
+            }
+            a = b;
+          }
+          assert.ok(a.distanceTo(to) < 0.001);
+        }
+    } finally {
+      room.cleanup();
+    }
+  }
+});

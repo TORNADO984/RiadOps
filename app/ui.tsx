@@ -1,4 +1,5 @@
 "use client";
+import { roomPhoto } from "@/lib/visit";
 import { demoImages } from "@/lib/nour";
 import { useRef, useState, useId, type ReactNode, type FormEvent } from "react";
 import Image from "next/image";
@@ -30,8 +31,8 @@ export const initials = (name: string) =>
     .map((word) => word[0])
     .join("")
     .toUpperCase();
-export function reloadWorkspace() {
-  window.location.assign(new URL("/", window.location.origin).href);
+export function reloadWorkspace(staff = false) {
+  window.location.assign(new URL(staff ? "/?staff=1" : "/", window.location.origin).href);
 }
 export function setDocumentLanguage(ar: boolean) {
   document.documentElement.lang = ar ? "ar" : "fr";
@@ -174,7 +175,7 @@ export function RoomImage({
     <div className={"room-image " + (className ?? "")}>
       {photo && demoImages.has(photo) && !failed ? (
         <Image
-          src={"/images/" + photo + ".webp"}
+          src={roomPhoto(photo)}
           fill
           sizes={sizes}
           alt={alt}

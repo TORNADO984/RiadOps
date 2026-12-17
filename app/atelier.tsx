@@ -1,9 +1,11 @@
 "use client";
 
 import "./panorama.css";
+import { LightSwitch } from "./daylight";
 import { WalkButton } from "./walk";
 import Link from "next/link";
 import Image from "next/image";
+import { tourImage } from "@/lib/visit";
 import { designFor } from "@/lib/nour";
 import { useRef, useState } from "react";
 import {
@@ -288,7 +290,9 @@ export function PropertyAtlas({
   const atlas = useRef<HTMLElement>(null);
   const [part, setPart] = useState<RoomPart>();
   const [level, setLevel] = useState<string>();
-  const [view, setView] = useState<"cover" | "building" | "room">("building");
+  const [view, setView] = useState<"cover" | "building" | "room">(
+    data.property.demo && !secondary ? "cover" : "building",
+  );
   const [expanded, setExpanded] = useState(!secondary);
   const [immersive, setImmersive] = useState(false);
   const compact = secondary && !expanded;
@@ -388,13 +392,18 @@ export function PropertyAtlas({
       data-compact={compact}
       data-immersive={immersive}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && (immersive || (secondary && expanded)))
+        if (
+          event.key === "Escape" &&
+          !(event.target as HTMLElement).closest("dialog") &&
+          (immersive || (secondary && expanded))
+        )
           toggleScene();
       }}
       data-testid="property-atlas"
       aria-label={t("Atlas du riad", "أطلس الرياض")}
     >
       <div className="scene-tools">
+        {!compact && view !== "room" && <LightSwitch ar={ar} />}
         {!secondary && !immersive && (
           <button
             type="button"
@@ -441,9 +450,9 @@ export function PropertyAtlas({
       {view === "cover" && !compact && (
         <div className="riad-cover">
           <Image
-            src="/images/riad-nour.webp"
+            src="/nour/aerial.webp"
             alt={t(
-              "Cour intérieure du Riad Nour, piscine et galeries",
+              "Vue aérienne du Riad Nour",
               "الفناء الداخلي لرياض نور والمسبح والأروقة",
             )}
             fill
@@ -457,6 +466,7 @@ export function PropertyAtlas({
             </span>
             <h2>{data.property.name}</h2>
             {summary}
+            <WalkButton rooms={data.rooms} ar={ar} />
           </div>
           <button
             type="button"
@@ -529,15 +539,17 @@ export function PropertyAtlas({
         <div className="atlas-suite">
           <div className="suite-brief" aria-live="polite">
             {design && (
-              <RoomImage
-                photo={
-                  part === "bath" || part === "mirror"
-                    ? design.bath
-                    : design.room
-                }
-                alt=""
-                sizes="(max-width: 700px) 320px, 480px"
-              />
+              <div className="room-image">
+                <Image
+                  fill
+                  unoptimized
+                  alt=""
+                  src={tourImage(
+                    room.id,
+                    part === "terrace" ? "salon" : "out",
+                  )!}
+                />
+              </div>
             )}
             <div className="suite-info">
               <div className="suite-meta">

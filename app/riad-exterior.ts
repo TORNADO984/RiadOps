@@ -187,6 +187,7 @@ export function makeExterior() {
     new THREE.SphereGeometry(170, 32, 16),
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
+      uniforms: { night: { value: 0 } },
       depthWrite: false,
       toneMapped: false,
       vertexShader: `
@@ -197,16 +198,18 @@ export function makeExterior() {
         }
       `,
       fragmentShader: `
+        uniform float night;
         varying vec3 ray;
         void main(){
           vec3 d=normalize(ray);
           vec3 sky=mix(vec3(.91,.854,.706),vec3(.182,.503,.963),smoothstep(-.109,.535,d.y));
-          gl_FragColor=vec4(sky,1.);
+          gl_FragColor=vec4(mix(sky,mix(vec3(.05,.068,.16),vec3(.003,.007,.026),smoothstep(0.,.64,d.y)),night),1.);
           #include <colorspace_fragment>
         }
       `,
     }),
   );
+  sky.name = "nour-sky";
   scene.add(sky);
   scene.fog = new THREE.Fog(0xf4e4ce, 39, 112);
   const sun = new THREE.DirectionalLight(0xffdfae, 3.526);

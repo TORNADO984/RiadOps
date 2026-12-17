@@ -13,22 +13,31 @@ try {
   });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto(process.env.BETTER_AUTH_URL || "http://localhost:3000", {
-    timeout: 90000,
+  p.on("response", (res) => {
+    if (res.status() >= 400 && res.url().includes("/nour/"))
+      errors.push(res.status() + " " + res.url());
   });
+  await p.goto(
+    new URL("/?staff=1", process.env.BETTER_AUTH_URL || "http://localhost:3000")
+      .href,
+    {
+      timeout: 90000,
+    },
+  );
   await p.getByText("Explorer la démo Riad Nour").click();
   const launch = p.locator(".panorama .walk-launch");
   await launch.waitFor({ timeout: 60000 });
-  await p.locator(".panorama [data-angle]").waitFor();
+  await p.locator("html[data-light]").waitFor();
+  await p.locator(".panorama .riad-cover img").waitFor();
   const shot = async (name) => {
-    await p.waitForTimeout(160);
+    await p.waitForTimeout(410);
     await p.screenshot({ path: out + "/" + name + ".png" });
   };
   await shot("home");
   await launch.click();
   const world = p.locator(".walk-world"),
     select = p.locator(".walk select");
-  await expect(world).toHaveAttribute("data-height", "1.700", {
+  await expect(world).toHaveAttribute("data-loaded", "0", {
     timeout: 15000,
   });
   await shot("entry");
@@ -47,7 +56,17 @@ try {
     if (r !== 100) await select.selectOption("nour-" + r);
     for (let i = 0; i < 5; i++) {
       await stops.nth(i).click();
-      await expect(world).toHaveAttribute("data-station", String(i));
+      await expect(world).toHaveAttribute("data-loaded", String(i));
+      await expect(world.locator("canvas")).toBeVisible();
+      if (r !== 100 && i === 0) {
+        const light = p.locator(".walk-mode .nour-light button");
+        const bearing = await world.getAttribute("data-bearing");
+        await light.last().click();
+        await expect(world).toHaveAttribute("data-night-source", "true");
+        await expect(world).toHaveAttribute("data-bearing", bearing);
+        await light.first().click();
+        await expect(world).toHaveAttribute("data-night-source", "false");
+      }
       if (
         r === 100 ||
         r === 111 ||
@@ -70,6 +89,18 @@ try {
     .tap();
   await launch.tap();
   await expect(select).toHaveValue("nour-103");
+  await stops.nth(2).tap();
+  await expect(world).toHaveAttribute("data-loaded", "2");
+  const toggle = p.locator(".walk-toggle");
+  await toggle.tap();
+  await expect(world).toHaveAttribute("data-station", "1");
+  await expect(world).toHaveAttribute("data-position", /.+/);
+  await stops.first().tap();
+  await expect(world).toHaveAttribute("data-moving", "false", {
+    timeout: 20000,
+  });
+  await toggle.tap();
+  await expect(world).toHaveAttribute("data-loaded", "1");
   await p.keyboard.press("Escape");
   await expect(world).toHaveCount(0);
   await expect(errors).toEqual([]);

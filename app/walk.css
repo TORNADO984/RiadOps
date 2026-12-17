@@ -236,3 +236,208 @@ body:has(.walk[open]) {
     display: none;
   }
 }
+
+.walk[data-photos="true"] {
+  background: #211810;
+}
+.walk[data-photos="true"]::after {
+  background: linear-gradient(
+    #160c066e,
+    transparent 23%,
+    transparent 70%,
+    #1d1009af
+  );
+}
+.walk[data-photos="true"]
+  :is(.walk-tools, .walk-bottom div, .walk-top button, .walk-top select) {
+  background: #251912de;
+  border: 1px solid #ffecd461;
+  backdrop-filter: blur(14px);
+}
+.walk[data-photos="true"] button,
+.walk[data-photos="true"] select {
+  color: #fff2df;
+  font-weight: 600;
+}
+.walk[data-photos="true"] button:is(:hover, [aria-pressed="true"]) {
+  color: #271b12;
+  background: #ffedcf;
+}
+.walk[data-photos="true"] .walk-bottom p {
+  font-weight: 550;
+}
+.walk[data-photos="true"] .walk-world:empty:not([data-loaded="error"])::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26px;
+  aspect-ratio: 1;
+  border: 2px solid #fff4;
+  border-top-color: #ffe8b9;
+  border-radius: 50%;
+  animation: visit-load 1s linear infinite;
+}
+@keyframes visit-load {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.riad-cover .walk-launch {
+  margin-top: 18px;
+}
+@media (max-width: 700px) {
+  .walk[data-photos="true"] .walk-bottom button {
+    padding-inline: 7px;
+  }
+}
+
+.walk[data-photos="true"] .walk-error {
+  z-index: 3;
+}
+
+.walk .visit-targets button {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  min-height: 38px;
+  width: 38px;
+  background: #291807a6;
+  border: 1px solid #fff3dccc;
+  box-shadow:
+    0 0 0 5px #fff3d62e,
+    0 6px 14px #28110355;
+  backdrop-filter: blur(10px);
+}
+.walk .visit-targets [hidden],
+.walk .visit-targets[hidden] {
+  display: none;
+}
+@media (max-width: 720px) {
+  .walk .visit-targets button {
+    width: 34px;
+    min-height: 34px;
+  }
+  .walk[data-photos="true"] .walk-tools {
+    top: 47%;
+  }
+}
+
+.walk-mode {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inset-inline-end: 85px;
+  top: max(18px, env(safe-area-inset-top));
+}
+.walk .walk-toggle,
+.walk[data-photos="true"] .walk-toggle {
+  display: flex;
+  background: #271c14df;
+  border: 1px solid #f1d6ac88;
+  color: #ffeac5;
+}
+.walk-pad {
+  position: absolute;
+  z-index: 4;
+  inset-inline-start: 24px;
+  bottom: 36px;
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  gap: 4px;
+  direction: ltr;
+}
+.walk-pad button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  touch-action: none;
+  user-select: none;
+  background: #1b1716c9;
+}
+.walk-pad button:first-child {
+  grid-column: 2;
+}
+.walk-pad button:nth-child(2) {
+  grid-column: 1;
+}
+.walk-pad button:active {
+  background: #ffe4b1;
+  color: #271913;
+}
+.walk[data-free="true"] .walk-bottom div,
+.walk[data-free="true"] .walk-tools {
+  background: #231b17dc;
+}
+.walk[data-free="true"] .walk-top :is(button, select) {
+  background: #241b17de;
+}
+.walk[data-night] .walk-top {
+  color: #eee;
+}
+@media (max-width: 1080px) {
+  .walk-mode .nour-light span {
+    display: none;
+  }
+  .walk-mode .nour-light button {
+    padding: 6px 9px;
+  }
+  .walk-pad {
+    bottom: 136px;
+    inset-inline-start: 12px;
+  }
+}
+@media (max-width: 880px) {
+  .walk-mode {
+    top: max(68px, calc(env(safe-area-inset-top) + 50px));
+    inset-inline-start: 10px;
+    inset-inline-end: auto;
+  }
+  .walk .walk-mode button {
+    font-size: 11px;
+  }
+  .walk-pad {
+    grid-template-columns: repeat(3, 42px);
+    bottom: 119px;
+  }
+  .walk-pad button {
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (max-height: 500px) {
+  .walk-mode {
+    top: 66px;
+    inset-inline-start: 12px;
+    inset-inline-end: auto;
+  }
+  .walk-pad {
+    bottom: 14px;
+    grid-template-columns: repeat(3, 38px);
+  }
+  .walk-pad button {
+    width: 38px;
+    height: 38px;
+    min-height: 38px;
+  }
+  .walk[data-free="true"] .walk-bottom {
+    inset-inline-start: 140px;
+  }
+  .walk[data-free="true"] .walk-bottom p {
+    display: none;
+  }
+  .walk .walk-tools {
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    inset-inline-end: 8px;
+    gap: 0;
+  }
+  .walk .walk-tools button {
+    min-height: 32px;
+    width: 34px;
+  }
+}

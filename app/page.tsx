@@ -4,6 +4,7 @@ import { OpsError, propertiesFor } from "@/lib/access";
 import { workspace } from "@/lib/workspace";
 import { SignIn } from "./signin";
 import { Office } from "./office";
+import { Maison } from "./maison";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export default async function Home({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const fields = await searchParams;
+  if (!fields.staff && !fields.p && !fields.view) return <Maison />;
   const locale = (await cookies()).get("riadops-language")?.value;
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session)
